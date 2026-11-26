@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "slug": "replace-with-slug",
+    "name": "ORG/REPO (branch)",
+    "repo": "ORG/REPO",
+    "branch": "main",
+    "track": "Data / Infra | Full-Stack / DevEx",
+    "environment": "1 ПК + Docker (локальный стенд V3)",
+    "hydrationCommand": "git clone --depth 50 --filter=blob:none --branch main https://github.com/ORG/REPO.git /tmp/replace-with-slug",
+    "summary": "Короткое описание цели работы с этим репозиторием и выбранного направления вклада."
+  },
+  "roadmapSteps": [
+    {
+      "id": "step-0-1",
+      "phase": "Фаза 0",
+      "stepCode": "0.1",
+      "title": "Чистый форк + гидрация /tmp + паспорт проекта (Слой 2)",
+      "targetFiles": "PROJECT_PROFILE_TEMPLATE.md",
+      "format": "Prep",
+      "verification": "SECURITY.md, CLA/DCO, CONTRIBUTING.md, CI workflows, CODEOWNERS проверены на живом HEAD",
+      "riskGuard": "2 раздельных контура (M-D1): ноль служебных файлов в целевом форке",
+      "details": "Создайте чистый форк на GitHub, склонируйте /tmp/<slug> и заполните <SLUG>_PROJECT_PROFILE.md за ~15 минут."
+    },
+    {
+      "id": "step-1-1",
+      "phase": "Фаза 1",
+      "stepCode": "1.1",
+      "title": "Собрать DR Code Pack и провести [DR-CODE] (Hybrid: Drive > Web)",
+      "targetFiles": "DR_CODEBASE_PACK_STANDARD.md",
+      "format": "Triage",
+      "verification": "00_DR_MASTER_MAP.md + Active Maintainers Map + доменные шарды; макс. 8-10 кандидатов V0",
+      "riskGuard": "Исключить OOS vendor/upstream-каталоги через --exclude-dirs; открытые PR = стоп-лист",
+      "details": "Запустите scripts/pack-for-dr.ts, загрузите DR_<slug>/ в Google Drive и получите архитектурный Overview + 8-10 кандидатов V0."
+    },
+    {
+      "id": "step-1-2",
+      "phase": "Фаза 1",
+      "stepCode": "1.2",
+      "title": "Уровень 1 Trust Ladder: репродьюсер или 1 точечный вопрос (0 цены CI)",
+      "targetFiles": "COMMUNITY_PLAYBOOK.md",
+      "format": "Issue -> PR",
+      "verification": "V2/V3 + 6-воротный [ST] + Human-Voice Filter + T1",
+      "riskGuard": "No Pile-Up: максимум 1 открытый Issue + 1 открытый PR наружу до 2+ мёржей",
+      "details": "Подтвердите чужой открытый Issue репродьюсером или откройте 1 короткий проверенный вопрос по реальному блокеру входа."
+    },
+    {
+      "id": "step-2-1",
+      "phase": "Фаза 2",
+      "stepCode": "2.1",
+      "title": "Уровень 2 Trust Ladder: 1-2 хирургических доказанных PR",
+      "targetFiles": "workspace/<pr-artifact>.patch",
+      "format": "Direct PR",
+      "verification": "V2/V3 (V3 Evidence Snippet) + git apply --check + [ST] PASS + Human-Voice Filter",
+      "riskGuard": "Минимальный дифф без попутного рефакторинга; быстрая отработка замечаний через [REVIEW]",
+      "details": "Доведите 1-2 узкие задачи с высоким ROI до Merged и зафиксируйте уроки в Post-Interaction Debrief."
+    },
+    {
+      "id": "step-3-1",
+      "phase": "Фаза 3",
+      "stepCode": "3.1",
+      "title": "Уровень 3 Trust Ladder: Инженерный радар (ALIGN FIRST -> RFC / Архитектура)",
+      "targetFiles": "OSS_PLAYBOOK.md",
+      "format": "Portfolio",
+      "verification": "Только после 1-2 смёрженных PR; сначала лёгкий RFC/Issue с Mermaid, код после аппрува",
+      "riskGuard": "Защита от работы в стол (Забор Честертона + сигналы roadmap мейнтейнеров)",
+      "details": "Спроектируйте значимое инженерное или архитектурное улучшение для портфолио, согласуйте дизайн и реализуйте пошагово."
+    }
+  ],
+  "contributions": [
+    {
+      "id": "C-01",
+      "area": "Первая задача (заполнить после [DR-CODE] и отбора T0)",
+      "format": "Issue -> PR",
+      "findings": "F1",
+      "verificationLevel": "V0",
+      "stressTestVerdict": "PENDING",
+      "stressTestNote": "Ожидает локального [AUDIT] и 6-воротного [ST]",
+      "ciRisk": "Уточнить по .github/workflows/ (paths-ignore и цена прогона)",
+      "status": "Запланировано (V0)",
+      "artifact": "—"
+    }
+  ],
+  "registryEntries": [
+    {
+      "id": "D1",
+      "kind": "D",
+      "severity": "Info",
+      "title": "Среда локальной верификации (V3) и границы V4",
+      "source": "Паспорт проекта (<SLUG>_PROJECT_PROFILE.md)",
+      "summary": "1 локальная машина + Docker; результаты локальных прогонов переносятся в чат через V3 Evidence Snippet."
+    },
+    {
+      "id": "F1",
+      "kind": "F",
+      "severity": "Info",
+      "title": "Стартовый снимок проекта (заменить реальным фактом после шага 0.1)",
+      "source": "HEAD <sha> + CONTRIBUTING.md + SECURITY.md",
+      "summary": "Зафиксировать default-ветку, политику CLA/DCO, канал SECURITY.md и статус Active Maintainers Map."
+    }
+  ]
+}

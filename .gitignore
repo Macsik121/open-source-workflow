@@ -1,0 +1,16 @@
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Generated DR Code Packs and project workspace outputs
+workspace/
+dr-packs/
+*.zip
+*.tar.gz
+
+# Node / temporary tooling
+node_modules/
+tmp/
+.DS_Store
+Thumbs.db
