@@ -1,139 +1,174 @@
-# Open-Source & Community Workflow Kit (`v3.2-OSS`)
+# Course Materials Scraper — Template & Framework
 
-> Полный, самодостаточный комплект для системного старта и долгосрочной работы с **любым** open-source проектом — от выбора репозитория с нуля до первых смёрженных PR и репутации в комьюнити.
+Универсальный шаблон модульного фреймворка на **Python + Playwright** для локальной, отказоустойчивой и безопасной выгрузки учебных материалов (PDF, видео, составные HTML-лекции, задания, разборы тестов) с любых онлайн-курсов и LMS.
 
----
-
-## 1. Состав репозитория (13 файлов)
-
-| Файл | Роль | Когда открывать |
-| :--- | :--- | :--- |
-| **`README.md`** | Полная пошаговая инструкция старта с нуля (`День 0 → Merged PR`) | **Начать отсюда** при подключении любого нового проекта. |
-| **`DR1_PROMPT_TEMPLATE.md`** | Готовый промпт `[DR-1]` для поиска и отбора нового OSS-репо | **Шаг 0** — если проект ещё не выбран. |
-| **`OSS_PLAYBOOK.md`** | Полная операционная система (`шаги 1 → 9`, `v2.0`) | Полный регламент: 2 контура, 6 правил `T0/T1`, 4 вектора, Community Layer, 4 режима `[DR]`. |
-| **`CORE_SYSTEM_PROMPT.md`** | **Слой 1** — неизменное ядро System Prompt (`v3.1-OSS`) | Копируется в поле **System Prompt** AI-чата без изменений для любого проекта. |
-| **`PROJECT_PROFILE_TEMPLATE.md`** | **Слой 2** — шаблон паспорта проекта (`v2.0`) | Копируется в `<SLUG>_PROJECT_PROFILE.md` и подаётся **первым сообщением** в чат. |
-| **`STATE_TEMPLATE.json`** | Чистый шаблон `state.json` для трекера проекта | Копируется в `workspace/projects/<slug>/state.json` для трекинга карты, `C-XX` и реестра. |
-| **`COMMUNITY_PLAYBOOK.md`** | Полевое руководство по работе с комьюнити (`v1.0`) | `Trust Ladder 0→3`, `No Pile-Up`, `Silence SLA`, `Human-Voice Filter`, шаблоны `[REVIEW]` и `Debrief`. |
-| **`DR_CODEBASE_PACK_STANDARD.md`** | Стандарт `DR Code Pack` (`v1.4`) | Упаковка кода в `.md`-шарды (`<= 1.5 MB`), Доменные миссии (`<= 4–5 MB`), `Hybrid (Drive > Web)` и 4 правила точности `v1.4`. |
-| **`PROMPT_CHEATSHEET.md`** | Памятка для пользователя (`v3.1-OSS`) | Шпаргалка тегов (`[AUDIT]`, `[ST]`, `[REVIEW]`, `[DR]`), шкала `V0`–`V4` и `V3 Docker Bridge`. |
-| **`scripts/pack-for-dr.ts`** | CLI-генератор `DR Code Pack` (`v1.4`) | Запускается на Шаге 2 (`npx --yes tsx scripts/pack-for-dr.ts ...`) для сборки `00_DR_MASTER_MAP.md` и `.zip`. |
-| **`scripts/drPackCore.ts`** | Ядро классификации, шардирования и графа связей | Подключается автоматически из `scripts/pack-for-dr.ts` (чистый TypeScript, без внешних зависимостей). |
-| **`LICENSE`** / **`.gitignore`** | Лицензия `MIT` и защита от коммита артефактов | Автоматически игнорирует `.env`, `workspace/`, `dr-packs/`, `*.zip`. |
-
-> **Требования (Prerequisites) для CLI-упаковщика `scripts/pack-for-dr.ts`:** `Node.js 18+`, `Git`, `Python 3` *(для упаковки `.zip`; на Windows рекомендуется запускать внутри WSL2 Ubuntu)*.
+> **Текущий статус проекта:** `Framework Ready (Template)`
+> Реализованы все модули ядра (`core/`), слой адаптеров (`adapters/`), автономные CLI-утилиты (`scripts/`), санитайзер дампов и оркестраторы ОС (`scrape-course.ps1` в UTF-8 BOM / `scrape-course.sh`). Для подключения новой учебной площадки достаточно создать один файл адаптера по образцу `adapters/_template.py`.
 
 ---
 
-## 2. Пошаговая инструкция старта нового open-source проекта с нуля
+## Ключевые архитектурные принципы
 
-### Шаг 0 · Выбор сильного проекта (`[DR-1]`, 10 минут — пропустить, если репо уже выбран)
-1. Откройте `DR1_PROMPT_TEMPLATE.md`, подставьте свой стек и прогоните в **Gemini Deep Research (`Google Search = ON`)**.
-2. Выберите **1 проект** (правило каскадного старта: 2-й проект запускается только после 1-го живого касания в 1-м).
-3. Руками проверьте на GitHub **2–3 свежих внешних смёрженных PR**, чтобы подтвердить, что проект реально принимает внешние вклады.
-
----
-
-### Шаг 1 · Изоляция 2 контуров (`M-D1`) и инициализация проекта (15 минут)
-**Золотое правило:** никогда не кладите файлы `oss-workbench`, заметки и промпты в свой форк целевого репозитория!
-
-1. **Контур 2 (чистый форк):** сделайте `Fork` целевого репозитория на GitHub (только default-ветка) и склонируйте его к себе на ПК для локальных тестов и `git push`.
-2. **Контур 1 (рабочая среда анализа):**
-   - Скопируйте `STATE_TEMPLATE.json` → `workspace/projects/<slug>/state.json` и заполните блок `meta` (`slug`, `name`, `repo`, `branch`, `hydrationCommand`).
-   - Скопируйте `PROJECT_PROFILE_TEMPLATE.md` → `workspace/<SLUG>_PROJECT_PROFILE.md`.
-   - Сделайте быструю гидрацию живого `HEAD` в `/tmp` (0 лимитов GitHub API):
-     ```bash
-     git clone --depth 50 --filter=blob:none --branch <DEFAULT_BRANCH> https://github.com/<ORG>/<REPO>.git /tmp/<slug>
-     ```
-3. **Заполните паспорт `<SLUG>_PROJECT_PROFILE.md`** по живому `/tmp/<slug>`:
-   - `SECURITY.md` (канал приватного раскрытия уязвимостей — **публичные Issues по security запрещены!**);
-   - `CONTRIBUTING.md`, CLA/DCO (`git log -n 10` — есть ли `Signed-off-by`), `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`;
-   - `.github/workflows/` (есть ли `paths-ignore` для `.md`), `.github/CODEOWNERS`;
-   - официальные каналы комьюнити (Discussions, Discord, Telegram, Slack, Mailing List) и `OOS` vendor/upstream-директории.
+* **Zero-Credentials CDP:** логины, пароли и токены нигде не хранятся. Скрипты подключаются к живой авторизованной сессии системного Chromium-браузера (Chrome, Яндекс Браузер, Edge) через `connect_over_cdp`.
+* **Разделение ядра и адаптеров:** сайт-специфичная логика (`adapters/<platform>.py`) отвечает только за разбор DOM/сети и возврат нормализованных моделей, а загрузка, валидация и сохранение живут в `core/`.
+* **Гибридные отчёты для небинарных страниц:** задания, текстовые лекции и разборы тестов сохраняются как автономные папки (`Markdown`/`JSON` для поиска + `visual_report.png` в светлой печатной теме с откатом CSS).
+* **Strict Read-Only на тестах и заданиях:** скрипты никогда не нажимают деструктивные кнопки («Начать тест», «Сдать работу», «Сбросить попытку»).
+* **Идемпотентность и проверка целостности:** атомарная запись (`.tmp`/`.part` → целевое имя), проверка бинарных сигнатур (magic bytes) и трекинг состояния (`manifest.json` + `state.json`).
 
 ---
 
-### Шаг 2 · Сборка `DR Code Pack` и замер базы (5 минут)
-1. Выберите режим упаковки по размеру чистого кода:
-   - **До ~25–30 MB** → `--mode full` (упакует 100% чистого кода целиком).
-   - **Более ~30 MB (крупные монорепо/СУБД)** → `--mode layered --exclude-dirs <тяжёлое_ядро,oos_vendor>` (карта всего репо + 100% целевых слоёв + точечный `--zoom` потом).
-2. Соберите пакет (опционально с `GITHUB_TOKEN` в окружении при высоком трафике API):
-   ```bash
-   npx --yes tsx scripts/pack-for-dr.ts \
-     --repo /tmp/<slug> \
-     --slug <slug> \
-     --github <ORG>/<REPO> \
-     --mode layered \
-     --exclude-dirs <heavy_dir,oos_vendor_dir> \
-     --max-mb 1.5
-   ```
-3. Проверьте созданный **`workspace/00_DR_MASTER_MAP_<slug>.md`**: перенесите из секции 6 в `<SLUG>_PROJECT_PROFILE.md` таблицу **`Active Maintainers Map`** (кто реально отвечает за какие каталоги) и статистику закрытых PR.
-4. Распакуйте **`workspace/dr-pack-<slug>.zip`** в отдельную папку на Google Drive: `DR_<slug>/`.
+## Структура репозитория
 
----
-
-### Шаг 3 · Обзор кодовой базы Доменными миссиями (`[DR-CODE]`) и запуск рабочего AI-чата
-1. **Запуск `[DR-CODE]` в Gemini Deep Research (правило `<= 4–5 MB` на 1 сессию!):**
-   - **Не прикрепляйте 15+ MB в один запуск** (это приводит к зависанию DR). Выбирайте в Google Drive **`00_DR_MASTER_MAP.md` + 1–3 шарда одного домена** (суммарно `1–4 MB` → стабильно завершается за 10–25 мин).
-   - Вставьте готовый промпт из **`DR_START_PROMPT.md`** (лежит внутри архива), указав конкретные выбранные шарды миссии.
-   - **Рекомендуемый режим — `Hybrid (Drive > Web)` (`Google Search = ON`):** 100% кода берётся строго из Drive (`Drive > Web`), а до 25% веб-шагов — только по 6 разрешённым категориям (сайт/каналы, Prior Art, стандарты/зависимости, ссылки, roadmap мейнтейнеров, баги окружения/EOL) с метками `[DRIVE: file:line]` и `[WEB: источник]`.
-   - *(Если миссия плотно кодовая — 3–5 MB, можно переключить тумблер на `Google Search = OFF`.)*
-2. **Настройка основного рабочего AI-чата (2-слойный стандарт):**
-   - В поле **System Prompt** вставьте **`CORE_SYSTEM_PROMPT.md`** (не менять под проект!).
-   - **Первым сообщением** отправьте заполненный **`<SLUG>_PROJECT_PROFILE.md`** + список найденных кандидатов (строго как **`V0`**!).
-
----
-
-### Шаг 4 · Отбор и доведение первой задачи (`V0 → V2/V3 → [ST] → Human-Voice`)
-1. **Соблюдайте `Trust Ladder 0 → 3` (`COMMUNITY_PLAYBOOK.md`):**
-   - **Уровень 0:** изучили `Active Maintainers Map`, каналы и тон ревью.
-   - **Уровень 1 (первые касания, 0 цены для CI):** воспроизведите чужой открытый Issue без PR и принесите чёткий репродьюсер, либо откройте 1 короткий вопрос по реальному блокеру входа.
-   - **Уровень 2:** 1–2 узких хирургических PR с 100% доказательностью (`V2`/`V3`).
-   - **Уровень 3:** Инженерный радар (архитектура, UML/ERD, RFC, крупные фичи через `ALIGN FIRST`) — **только после 1–2 смёрженных PR**.
-2. **Внутренний WIP:** держите в работе не больше **2–3 задач `C-XX`** в `state.json` (баланс: 1 быстрая + 1 инженерная).
-3. **Внешний лимит `No Pile-Up`:** пока нет 2+ смёрженных PR — держите открытыми наружу **максимум 1 Issue + 1 PR одновременно**.
-4. **Конвейер качества для каждой задачи `C-XX`:**
-   - `[AUDIT]` по живому `/tmp/<slug>` (`V0 → V1/V2`);
-   - для кода, команд и багов — реальный прогон на ПК в Docker и перенос в чат через **`V3 Docker Bridge`**:
-     ```text
-     [V3] HEAD: <short-sha> | Env: <OS / Docker / Runtime>
-     Cmd: <точная команда>
-     Result: <5-15 строк stdout/stderr>
-     ```
-   - обязательный 6-воротный стресс-тест: **`проведи [ST] для находки C-XX`**;
-   - переход в Фазу 2 (`Утверждаю`) → генерация `.patch` / `issue-*.md`;
-   - проверка текста по **`Human-Voice Filter`** (`COMMUNITY_PLAYBOOK.md`: от первого лица практика, коротко, без тяжёлых аудит-таблиц, менторства и AI-slop).
-
----
-
-### Шаг 5 · Финальный замок `T1` и чистая публикация из Контура 2 (ПК)
-За 60 секунд до публикации проверьте свежий `HEAD` и последние открытые PR/Issues на GitHub, затем примените патч на своём чистом локальном форке:
-
-```bash
-# На вашем ПК внутри чистого форка (Контур 2):
-git fetch upstream
-git checkout -b fix/<short-topic> upstream/<DEFAULT_BRANCH>
-
-# Проверка и применение патча из workspace/:
-git apply --check /path/to/your-fix.patch
-git apply /path/to/your-fix.patch
-
-# Проверка диффа (вы должны понимать каждую строчку!)
-git status
-git diff
-
-# Коммит (проверьте в паспорте проекта, нужен ли -s для DCO) и пуш:
-git add <changed-files>
-git commit -m "<concise imperative title>"
-git push -u origin fix/<short-topic>
+```text
+course-scraper/
+├── .github/
+│   └── workflows/
+│       └── tests.yml                 # CI: unittest, py_compile, UTF-8 BOM и синтаксис .sh
+├── .gitignore                        # Исключает дампы, *.har, downloaded_course/, state.json, .venv/
+├── LICENSE                           # Лицензия MIT
+├── requirements.txt                  # Базовая зависимость (playwright)
+├── requirements-reports.txt          # Опциональные зависимости для pack_to_pdf.py (pillow, img2pdf)
+├── README.md                         # Инструкция запуска, создания адаптера и пайплайна
+├── SPEC.md                           # Полная техническая спецификация и инварианты
+├── AGENT_PROMPT.md                   # Системный промпт ИИ-агента (для CLAUDE.md / Cursor Rules)
+├── web-page-reverse-engineering/
+│   └── .gitkeep                      # Папка для очищенных HTML/HAR-срезов (содержимое в .gitignore)
+├── core/                             # 100% переиспользуемое ядро фреймворка
+│   ├── __init__.py
+│   ├── models.py                     # Course, Module, Item, ItemType, ItemStatus, ItemStateRecord
+│   ├── fs_utils.py                   # Windows MAX_PATH=260, запрещённые имена, zero-padding, атомарная запись
+│   ├── state.py                      # ManifestStore (manifest.json) и StateStore (state.json)
+│   ├── browser.py                    # CDP-префлайт /json/version, поиск фреймов, Session Circuit Breaker
+│   ├── downloader.py                 # Последовательный CDP-загрузчик, Popup Await, UTF-8/CP1251, magic bytes
+│   └── handlers/
+│       ├── __init__.py
+│       ├── base_report.py            # Print CSS + MD/JSON + Full-Page PNG с автонарезкой >15 000 px
+│       ├── binary_file.py            # PDF, Office, архивы (+ ?file= PDF.js)
+│       ├── video_stream.py           # Прямое видео и HLS/DASH с предварительным DRM-детектором
+│       ├── composite_html.py         # Составные HTML-страницы (Markdown + assets/ + видео + отчёт)
+│       ├── assignment.py             # Практические задания + вложения
+│       └── test_readonly.py          # Разбор завершённых тестов (строго read-only)
+├── adapters/                         # Сайт-специфичные адаптеры LMS
+│   ├── __init__.py                   # Реестр и динамический загрузчик load_adapter()
+│   ├── base.py                       # Абстрактный BaseAdapter + scroll_to_bottom()
+│   └── _template.py                  # Типизированная болванка для новой площадки
+├── scripts/                          # Автономные CLI-утилиты (коды возврата 0 / 1 / 2)
+│   ├── download_course.py            # Основная точка входа (--adapter, --dir, --cdp)
+│   ├── verify_course.py              # Онлайн/оффлайн аудит magic bytes + --clean
+│   ├── convert_to_mp4.py             # Пакетная конвертация видео в универсальный .mp4 (FFmpeg)
+│   ├── split_materials.py            # Read-only разделение документов, видео и отчётов (stdlib)
+│   ├── zip_folders.py                # Автономный Zip64-архиватор любых папок (stdlib)
+│   ├── sanitize_capture.py           # Очиститель HAR/HTML от cookies, токенов и ПДн (stdlib)
+│   └── pack_to_pdf.py                # Офлайн-конвертер visual_report.png в A4 PDF
+├── scrape-course.ps1                 # Интерактивное меню для Windows (строго UTF-8 with BOM)
+├── scrape-course.sh                  # Интерактивное меню для Linux / WSL
+└── tests/
+    └── test_framework.py             # Юнит-тесты ядра и CLI-утилит (python3 -m unittest)
 ```
 
-Откройте PR/Issue на GitHub, заполните штатный чеклист шаблона PR (пометьте N/A, если тестов нет), проверьте вкладку **Preview** и нажмите **Submit**.
+---
+
+## Быстрый старт на новом курсе
+
+### Шаг 1. Подготовь окружение Python
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+# Опционально, только для scripts/pack_to_pdf.py:
+pip install -r requirements-reports.txt
+```
+> Команду `playwright install` выполнять **не нужно** — используется уже установленный в системе браузер.
+
+### Шаг 2. Запусти системный браузер в режиме отладки (CDP)
+Используй **изолированный профиль строго на латинице** (кириллица в пути ломает `--user-data-dir` в Chromium/Яндекс Браузере) и явную привязку к `127.0.0.1`:
+
+```powershell
+# Google Chrome
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9222 --remote-debugging-address=127.0.0.1 --user-data-dir="C:\Users\Public\chrome-debug" --disable-dns-prefetching --no-first-run
+
+# Яндекс Браузер
+& "C:\Program Files\Yandex\YandexBrowser\Application\browser.exe" --remote-debugging-port=9222 --remote-debugging-address=127.0.0.1 --user-data-dir="C:\Users\Public\yandex-debug" --disable-dns-prefetching --no-first-run
+```
+
+### Шаг 3. Собери очищенные срезы и создай адаптер
+1. Авторизуйся на площадке курса вручную в отладочном окне браузера.
+2. Сохрани HTML-срезы и HAR-дампы ключевых страниц в `web-page-reverse-engineering/`.
+3. Очисти дампы перед анализом или передачей в ИИ-агента:
+   ```powershell
+   python scripts/sanitize_capture.py --input web-page-reverse-engineering/raw.har --output web-page-reverse-engineering/clean.har
+   ```
+4. Скопируй `adapters/_template.py` в `adapters/<platform>.py` и реализуй парсинг оглавления и контента по контракту `BaseAdapter`.
+
+### Шаг 4. Прогони пайплайн выгрузки
+Через интерактивное меню ОС:
+```powershell
+# Windows (PowerShell 5.1 / 7+)
+powershell -ExecutionPolicy Bypass -File .\scrape-course.ps1
+
+# Linux / WSL
+./scrape-course.sh
+```
+Или напрямую через CLI:
+```powershell
+python scripts/download_course.py --adapter <platform> --dir downloaded_course --cdp http://127.0.0.1:9222
+python scripts/verify_course.py --dir downloaded_course --offline --clean
+python scripts/convert_to_mp4.py --dir downloaded_course
+python scripts/split_materials.py --dir downloaded_course --out sorted_course
+python scripts/zip_folders.py --subdirs-of downloaded_course --out archives
+python scripts/pack_to_pdf.py --dir downloaded_course --page-size a4
+```
 
 ---
 
-### Шаг 6 · После публикации (`Silence SLA` → `[REVIEW]` → `Debrief` → Портфолио)
-1. **Если тишина (`Silence SLA`):** не пингуйте первые 9 дней. На **10–14 день** допустим 1 вежливый ping с добавленной пользой (`rebased on latest HEAD`), максимум 2 пинга → статус `Waiting on Upstream` (готовые EN-шаблоны в `COMMUNITY_PLAYBOOK.md`).
-2. **Когда пришёл ответ мейнтейнера:** сразу запускайте **`[REVIEW]`** в рабочем чате — слово мейнтейнера имеет высший приоритет; вежливый короткий ответ без оправданий + правка ветки.
-3. **`Post-Interaction Debrief`:** запишите 5 строк в раздел 7 `<SLUG>_PROJECT_PROFILE.md` (время отклика, кто ревьюил, предпочтения команды, новый уровень `Trust Ladder`).
-4. **После `Merged`:** обновите `workspace/projects/<slug>/state.json` и запишите 2 строки в портфолио (*Проблема → Инженерное решение → Ссылка на PR*).
+## Дорожная карта реализации (выполнено 16 / 16)
+
+### 1. Инфраструктура и гигиена репозитория
+- [x] `.gitignore` — исключение дампов, `.har`, скачанных материалов, `state.json`, `.venv/`, `__pycache__/`.
+- [x] `requirements.txt` / `requirements-reports.txt` — разделение базовых (`playwright`) и опциональных (`pillow`, `img2pdf`) зависимостей.
+- [x] `web-page-reverse-engineering/.gitkeep` — фиксация пустой папки для HTML/HAR-срезов.
+
+### 2. Ядро фреймворка (`core/`)
+- [x] `core/__init__.py` и `core/handlers/__init__.py` — оформление Python-пакетов.
+- [x] `core/models.py` — строгие модели данных (`Course`, `Module`, `Item`, `ItemType`, `ItemStatus`).
+- [x] `core/fs_utils.py` — санитизация имён под Windows (`MAX_PATH = 260`, запрещённые имена), zero-padding (`M01_`, `01_`), атомарная запись.
+- [x] `core/state.py` — атомарная работа с `manifest.json` и `state.json`.
+- [x] `core/browser.py` — подключение к CDP, префлайт `/json/version` и `/json/list`, поиск фреймов, Session Expiration Circuit Breaker.
+- [x] `core/downloader.py` — последовательный CDP-загрузчик (`Browser.setDownloadBehavior`), Popup Await, декодер редиректов (`utf-8`/`cp1251`), WAF-jitter и валидация magic bytes.
+- [x] `core/handlers/base_report.py` — движок гибридных отчётов (Print CSS + MD/JSON + Full-Page PNG).
+- [x] `core/handlers/binary_file.py` — обработчик прямых файлов (PDF, Office, архивы).
+- [x] `core/handlers/video_stream.py` — обработчик прямых видео и потоков HLS/DASH с предварительным DRM-детектором.
+- [x] `core/handlers/composite_html.py` — обработчик составных HTML-страниц.
+- [x] `core/handlers/assignment.py` и `core/handlers/test_readonly.py` — обработчики заданий и завершённых тестов (строго read-only).
+
+### 3. Слой адаптеров (`adapters/`)
+- [x] `adapters/__init__.py` — реестр и фабрика загрузки адаптера по имени (`--adapter`).
+- [x] `adapters/base.py` — абстрактный `BaseAdapter` и утилита `scroll_to_bottom()`.
+- [x] `adapters/_template.py` — болванка адаптера с типизацией и комментариями.
+
+### 4. Универсальные CLI-скрипты (`scripts/`) и оркестратор ОС
+- [x] `scripts/download_course.py`, `verify_course.py`, `convert_to_mp4.py`, `split_materials.py`, `zip_folders.py`, `sanitize_capture.py`, `pack_to_pdf.py`.
+- [x] `scrape-course.ps1` (**UTF-8 with BOM**) и `scrape-course.sh`.
+
+---
+
+## Быстрая памятка по диагностике среды (Windows)
+
+* **Конфликт порта `9222` (фоновый Chrome/Яндекс держит порт после закрытия окон):**
+  ```powershell
+  Get-NetTCPConnection -LocalPort 9222 -State Listen -ErrorAction SilentlyContinue |
+      Select-Object -ExpandProperty OwningProcess -Unique |
+      ForEach-Object { Stop-Process -Id $_ -Force }
+  Stop-Process -Name chrome, browser -Force -ErrorAction SilentlyContinue
+  ```
+* **Кодировка `.ps1` в Windows PowerShell 5.1:** все PowerShell-скрипты с кириллицей сохраняются строго в **UTF-8 with BOM**, иначе парсер прочитает их как Windows-1251.
+
+---
+
+## Правовая оговорка (Disclaimer)
+
+Инструмент предназначен исключительно для **личного офлайн-архивирования учебных материалов**, к которым пользователь имеет законный доступ в рамках собственной учётной записи. Фреймворк сознательно **не обходит DRM**, не взламывает механизмы авторизации и не предназначен для несанкционированного распространения контента. Ответственность за соблюдение условий использования (Terms of Service) конкретной образовательной платформы лежит на пользователе.
+
+## Лицензия
+
+Проект распространяется по лицензии **MIT** — подробности в файле [`LICENSE`](LICENSE).

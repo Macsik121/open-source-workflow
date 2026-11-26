@@ -1,16 +1,28 @@
-# Local secrets and environment files
-.env
-.env.*
-!.env.example
+# Course Scraper — дампы, выгруженные материалы и состояние (НЕ коммитить!)
+web-page-reverse-engineering/*
+!web-page-reverse-engineering/.gitkeep
+*.har
+downloaded_course/
+sorted_course/
+archives/
+state.json
+manifest.json
+_tmp_downloads/
 
-# Generated DR Code Packs and project workspace outputs
-workspace/
-dr-packs/
-*.zip
-*.tar.gz
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.tmp
+*.tmp.png
+*.tmp.pdf
+*.part
+*.crdownload
 
-# Node / temporary tooling
+# Node / Workbench
 node_modules/
-tmp/
-.DS_Store
-Thumbs.db
+dist/
+.playwright-cli/
+.env
+.env.local
