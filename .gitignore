@@ -1,28 +1,16 @@
-# Course Scraper — дампы, выгруженные материалы и состояние (НЕ коммитить!)
-web-page-reverse-engineering/*
-!web-page-reverse-engineering/.gitkeep
-*.har
-downloaded_course/
-sorted_course/
-archives/
-state.json
-manifest.json
-_tmp_downloads/
-
-# Python
-.venv/
-venv/
-__pycache__/
-*.py[cod]
-*.tmp
-*.tmp.png
-*.tmp.pdf
-*.part
-*.crdownload
-
-# Node / Workbench
-node_modules/
-dist/
-.playwright-cli/
+# Local secrets and environment files
 .env
-.env.local
+.env.*
+!.env.example
+
+# Generated DR Code Packs and project workspace outputs
+workspace/
+dr-packs/
+*.zip
+*.tar.gz
+
+# Node / temporary tooling
+node_modules/
+tmp/
+.DS_Store
+Thumbs.db
